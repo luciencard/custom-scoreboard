@@ -1,0 +1,14 @@
+name: Feature request
+description: Suggest a new line, option or style for the scoreboard
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What would you like the scoreboard to show or do?
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it be useful?

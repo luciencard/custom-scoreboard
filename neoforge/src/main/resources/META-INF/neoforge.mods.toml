@@ -1,0 +1,32 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+issueTrackerURL="https://github.com/luciencard/custom-scoreboard/issues"
+
+[[mods]]
+modId="customscoreboard"
+version="${mod_version}"
+displayName="Custom Scoreboard"
+logoFile="assets/customscoreboard/icon.png"
+authors="Faissal"
+displayURL="https://modrinth.com/mod/custom-scoreboard"
+description='''
+A fully customizable personal scoreboard HUD: show your XP, deaths, kills, health, hunger and more. Toggle it from Options > Scoreboard.
+'''
+
+[[mixins]]
+config="customscoreboard.mixins.json"
+
+[[dependencies.customscoreboard]]
+    modId="neoforge"
+    type="required"
+    versionRange="[26.4.0.0-beta,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.customscoreboard]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="CLIENT"

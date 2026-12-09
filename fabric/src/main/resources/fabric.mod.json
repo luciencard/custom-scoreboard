@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "customscoreboard",
+	"version": "${version}",
+	"name": "Custom Scoreboard",
+	"description": "A fully customizable personal scoreboard HUD: show your XP, deaths, kills, health, hunger and more. Toggle it from Options > Scoreboard.",
+	"authors": ["Faissal"],
+	"contact": {
+		"homepage": "https://modrinth.com/mod/custom-scoreboard",
+		"sources": "https://github.com/luciencard/custom-scoreboard",
+		"issues": "https://github.com/luciencard/custom-scoreboard/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/customscoreboard/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.faissal.customscoreboard.fabric.CustomScoreboardFabric"]
+	},
+	"mixins": ["customscoreboard.mixins.json"${devMixin}],
+	"depends": {
+		"fabricloader": ">=0.17.0",
+		"minecraft": "~26.4",
+		"java": ">=25"
+	}
+}

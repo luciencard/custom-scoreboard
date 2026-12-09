@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "com.faissal.customscoreboard.dev",
+	"compatibilityLevel": "JAVA_21",
+	"client": ["GuiRecordMixin"],
+	"injectors": { "defaultRequire": 1 }
+}
