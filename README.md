@@ -6,7 +6,7 @@
 
 ![Custom Scoreboard in game](docs/screenshot.png)
 
-- **Loaders:** Fabric, Quilt, NeoForge
+- **Loaders:** Fabric, Quilt, Forge, NeoForge
 - **Client-side only:** works in singleplayer and on any server
 - **No dependencies:** Fabric API is not needed
 
@@ -29,9 +29,10 @@ Requires **Java 25**.
 ```
 cd fabric   && gradle build   # -> fabric/build/libs/custom-scoreboard-<ver>+fabric-26.4.jar
 cd neoforge && gradle build   # -> neoforge/build/libs/custom-scoreboard-<ver>+neoforge-26.4.jar
+cd forge && gradle build      # -> forge/build/libs/custom-scoreboard-<ver>+forge-26.4.jar
 ```
 
-`common/` holds the shared code (HUD, settings screen, config, mixins). `fabric/` and `neoforge/` only contain the loader entry points and metadata.
+`common/` holds the shared code (HUD, settings screen, config, mixins). `fabric/`, `forge/` and `neoforge/` only contain the loader entry points and metadata.
 
 ## License
 [MIT](LICENSE)
