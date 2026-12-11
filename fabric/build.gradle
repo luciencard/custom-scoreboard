@@ -1,16 +1,38 @@
+// Multi-version Fabric build. Pick the Minecraft version with -Pmc=<version> (default: newest in versions.txt).
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'fabric-loom' version "${loom_version}" apply false
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
 }
 
-version = "${project.mod_version}+fabric-${project.minecraft_version}"
+def table = rootProject.file('../versions.txt').readLines().findAll { it.trim() && !it.startsWith('#') }.collect { it.trim().split(/\s{2,}/) }
+def mcVersion = project.findProperty('mc') ?: table[0][0]
+def row = table.find { it[0] == mcVersion }
+if (row == null) throw new GradleException("Minecraft ${mcVersion} is not listed in versions.txt")
+def era = row[1]
+def javaRelease = row[2] as int
+def mcRange = row[3]
+// Minecraft 26.1+ ships without obfuscation: no mappings / remapping needed
+def obfuscated = !(mcVersion ==~ /^2\d\..*/)
+
+apply plugin: obfuscated ? 'fabric-loom' : 'net.fabricmc.fabric-loom'
+
+version = "${project.mod_version}+fabric-${mcVersion}"
 group = project.maven_group
 base { archivesName = 'custom-scoreboard' }
 
 sourceSets {
 	main {
-		java { srcDir '../common/src/main/java' }
-		resources { srcDir '../common/src/main/resources' }
-		if (project.hasProperty('dev')) {
+		java {
+			srcDir '../shared/java'
+			srcDir "../eras/${era}/java"
+			srcDir "../eras/${era}/mixin"
+			if (file("src/${era}/java").exists()) srcDir "src/${era}/java"
+		}
+		resources {
+			srcDir '../shared/resources'
+			srcDir "../eras/${era}/resources"
+		}
+		if (project.hasProperty('dev') && era == '26.4') {
 			java { srcDir 'src/dev/java' }
 			resources { srcDir 'src/dev/resources' }
 		}
@@ -24,17 +46,21 @@ loom {
 }
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	minecraft "com.mojang:minecraft:${mcVersion}"
+	if (obfuscated) {
+		mappings loom.officialMojangMappings()
+		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	} else {
+		implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	}
 }
 
 processResources {
-	def version = project.mod_version
-	def devMixin = project.hasProperty('dev') ? ', "customscoreboard.dev.mixins.json"' : ''
-	inputs.property "version", version
-	inputs.property "devMixin", devMixin
-	filesMatching(["fabric.mod.json", "quilt.mod.json"]) { expand "version": version, "devMixin": devMixin }
+	def props = [version: project.mod_version, devMixin: project.hasProperty('dev') ? ', "customscoreboard.dev.mixins.json"' : '',
+	             mcRange: mcRange, java: "${javaRelease}", mixinJava: javaRelease >= 21 ? 'JAVA_21' : (javaRelease >= 17 ? 'JAVA_17' : (javaRelease >= 16 ? 'JAVA_16' : 'JAVA_8'))]
+	inputs.properties props
+	filesMatching(["fabric.mod.json", "customscoreboard.mixins.json"]) { expand props }
 }
 
-tasks.withType(JavaCompile).configureEach { it.options.release = 25; it.options.encoding = 'UTF-8' }
-java { sourceCompatibility = JavaVersion.VERSION_25; targetCompatibility = JavaVersion.VERSION_25 }
+tasks.withType(JavaCompile).configureEach { it.options.release = javaRelease; it.options.encoding = 'UTF-8' }
+java { sourceCompatibility = JavaVersion.toVersion(javaRelease); targetCompatibility = JavaVersion.toVersion(javaRelease) }

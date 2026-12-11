@@ -20,7 +20,7 @@ config="customscoreboard.mixins.json"
 [[dependencies.customscoreboard]]
     modId="neoforge"
     type="required"
-    versionRange="[26.4.0.0-beta,)"
+    versionRange="[${neo_min},)"
     ordering="NONE"
     side="CLIENT"
 

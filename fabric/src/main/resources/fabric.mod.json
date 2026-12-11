@@ -19,7 +19,7 @@
 	"mixins": ["customscoreboard.mixins.json"${devMixin}],
 	"depends": {
 		"fabricloader": ">=0.17.0",
-		"minecraft": "~26.4",
-		"java": ">=25"
+		"minecraft": "${mcRange}",
+		"java": ">=${java}"
 	}
 }

@@ -24,15 +24,22 @@
 - English and French
 
 ## Building
-Requires **Java 25**.
+Requires a **JDK 25 or newer** to run Gradle (older JDKs are picked automatically for old Minecraft versions).
+
+Every Minecraft version the mod supports is listed in [`versions.txt`](versions.txt). Build one loader for one version with `-Pmc`:
 
 ```
-cd fabric   && gradle build   # -> fabric/build/libs/custom-scoreboard-<ver>+fabric-26.4.jar
-cd neoforge && gradle build   # -> neoforge/build/libs/custom-scoreboard-<ver>+neoforge-26.4.jar
-cd forge && gradle build      # -> forge/build/libs/custom-scoreboard-<ver>+forge-26.4.jar
+./gradlew -p fabric   build -Pmc=1.20.1   # -> fabric/build/libs/custom-scoreboard-<ver>+fabric-1.20.1.jar
+./gradlew -p neoforge build -Pmc=1.21.1
+./gradlew -p forge    build -Pmc=26.4
 ```
 
-`common/` holds the shared code (HUD, settings screen, config, mixins). `fabric/`, `forge/` and `neoforge/` only contain the loader entry points and metadata.
+Without `-Pmc` the newest version is built. `./build-all.sh` builds every line of `versions.txt` and puts the jars in `dist/`.
+
+### Layout
+- `shared/` – code and resources that never change between Minecraft versions (settings, translations, icon)
+- `eras/<era>/` – code that depends on the Minecraft version (HUD, settings screen, mixins). One folder covers several Minecraft versions; `versions.txt` says which era each version uses
+- `fabric/`, `forge/`, `neoforge/` – loader entry points (`src/<era>/`) and metadata (`src/main/`)
 
 ## License
 [MIT](LICENSE)
