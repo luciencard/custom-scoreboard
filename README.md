@@ -6,7 +6,7 @@
 
 ![Custom Scoreboard in game](docs/screenshot.png)
 
-- **Loaders:** Fabric, Quilt, Forge, NeoForge
+- **Loaders:** Fabric and Quilt (1.16.2 – 26.4), NeoForge (1.20.6 – 26.4), Forge (1.21.3 – 26.4)
 - **Works everywhere:** singleplayer and any server, nothing needed on the server
 - **Server mode (26.4):** install it on the server too, and operators choose one scoreboard for everyone, and who may edit it
 - **No dependencies on the client:** Fabric API is not needed (only a Fabric *server* using the server mode needs it)

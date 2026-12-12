@@ -1,9 +1,9 @@
 # Changelog
 
 ## 1.1.0
-- **Many more Minecraft versions:** from 1.16.2 up to 26.4 (see `versions.txt` for the loaders of each version)
+- **Many more Minecraft versions:** Fabric/Quilt 1.16.2 – 26.4, NeoForge 1.20.6 – 26.4, Forge 1.21.3 – 26.4
 - **Border:** draw an outline around the scoreboard – color or rainbow, 1–4 px, opacity, square or rounded corners (new *Border* tab)
-- **Server mode** (Minecraft 26.4, Fabric with Fabric API and NeoForge): install the mod on the server and operators choose one scoreboard for every player
+- **Server mode** (Minecraft 26.4, Fabric with Fabric API, NeoForge and Forge): install the mod on the server and operators choose one scoreboard for every player
   - `/customscoreboard` (or `/csb`): `server on|off`, `allow <player>`, `disallow <player>`, `editors`, `set <option> <value>`, `get <option>`, `reset`, `playershide on|off`, `reload`
   - Operators and allowed players can also edit it from **Options → Scoreboard...**
   - Players can still hide it for themselves (operators can turn that off)
