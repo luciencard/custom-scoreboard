@@ -12,14 +12,18 @@
 	},
 	"license": "MIT",
 	"icon": "assets/customscoreboard/icon.png",
-	"environment": "client",
+	"environment": "*",
 	"entrypoints": {
+		"main": ["com.faissal.customscoreboard.fabric.CustomScoreboardFabricMain"],
 		"client": ["com.faissal.customscoreboard.fabric.CustomScoreboardFabric"]
 	},
 	"mixins": ["customscoreboard.mixins.json"${devMixin}],
+	"suggests": {
+		"fabric-api": "*"
+	},
 	"depends": {
 		"fabricloader": ">=0.17.0",
-		"minecraft": "~26.4",
-		"java": ">=25"
+		"minecraft": "${mcRange}",
+		"java": ">=${java}"
 	}
 }

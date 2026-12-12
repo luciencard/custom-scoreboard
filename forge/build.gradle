@@ -3,15 +3,32 @@ plugins {
     id 'net.minecraftforge.gradle' version '[7.0.17,8)'
 }
 
-version = "${mod_version}+forge-${minecraft_version}"
+def table = file('../versions.txt').readLines().findAll { it.trim() && !it.startsWith('#') }.collect { it.trim().split(/\s{2,}/) }
+def mcVersion = project.findProperty('mc') ?: table[0][0]
+def row = table.find { it[0] == mcVersion }
+if (row == null || row[4] == '-') throw new GradleException("No Forge build for Minecraft ${mcVersion} in versions.txt")
+def era = row[1]
+def javaRelease = row[2] as int
+def forgeVersion = row[4]
+def forgeMajor = forgeVersion.tokenize('.')[0]
+
+version = "${mod_version}+forge-${mcVersion}"
 group = 'com.faissal.customscoreboard'
 base { archivesName = 'custom-scoreboard' }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java.toolchain.languageVersion = JavaLanguageVersion.of(javaRelease)
 
 sourceSets.main {
-    java { srcDir '../common/src/main/java' }
-    resources { srcDir '../common/src/main/resources' }
+    java {
+        srcDir '../shared/java'
+        srcDir "../eras/${era}/java"
+        srcDir "../eras/${era}/mixin"
+        srcDir "src/${era}/java"
+    }
+    resources {
+        srcDir '../shared/resources'
+        srcDir "../eras/${era}/resources"
+    }
 }
 
 minecraft {
@@ -32,16 +49,18 @@ repositories {
 }
 
 dependencies {
-    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
-    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.6'
+    implementation minecraft.dependency("net.minecraftforge:forge:${mcVersion}-${forgeVersion}")
+    // EventBus 7 (Forge 56 = Minecraft 1.21.6 and newer) has a compile-time checker; older Forge uses EventBus 6
+    if (forgeMajor.toInteger() >= 56) annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.6'
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 processResources {
-    def props = [mod_version: mod_version, forge_version: forge_version, minecraft_version_range: minecraft_version_range]
+    def props = [mod_version: mod_version, forge_major: forgeMajor, minecraft_version_range: "[${mcVersion},${mcVersion}]",
+                 mixinJava: javaRelease >= 21 ? 'JAVA_21' : 'JAVA_17']
     inputs.properties props
-    filesMatching('META-INF/mods.toml') { expand props }
+    filesMatching(['META-INF/mods.toml', 'customscoreboard.mixins.json']) { expand props }
 }
 
 jar {
