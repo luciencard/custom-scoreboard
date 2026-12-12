@@ -1,6 +1,6 @@
 package com.faissal.customscoreboard.server;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 /** Player -> server: new server scoreboard settings made in the settings screen (JSON). */
 public record EditPayload(String json) implements CustomPacketPayload {
     public static final Type<EditPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath("customscoreboard", "edit"));
-    public static final StreamCodec<FriendlyByteBuf, EditPayload> CODEC =
+    public static final StreamCodec<RegistryFriendlyByteBuf, EditPayload> CODEC =
             ByteBufCodecs.stringUtf8(262144).<EditPayload>map(EditPayload::new, EditPayload::json).cast();
 
     @Override
