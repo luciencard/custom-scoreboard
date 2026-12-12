@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+- **Server mode on every version:** Fabric/Quilt 1.16.2 – 26.4, NeoForge 1.20.6 – 26.4, Forge 1.21.3 – 26.4 (it was 26.4 only)
+- Operators control the server scoreboard with `/csb` and can allow chosen players to edit it, on every version
+- The settings screen shows when the server sets the scoreboard, and locks it for players who may not edit it
+
 ## 1.1.0
 - **Many more Minecraft versions:** Fabric/Quilt 1.16.2 – 26.4, NeoForge 1.20.6 – 26.4, Forge 1.21.3 – 26.4
 - **Border:** draw an outline around the scoreboard – color or rainbow, 1–4 px, opacity, square or rounded corners (new *Border* tab)

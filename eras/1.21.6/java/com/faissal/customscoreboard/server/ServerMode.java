@@ -28,13 +28,13 @@ public final class ServerMode {
 
     /** A player joined: send them the server scoreboard. */
     public static void sync(ServerPlayer p) {
-        server = p.getServer();
+        server = p.level().getServer();
         IMPL.sync(p);
     }
 
     /** A player saved the settings screen while connected. */
     public static void onEdit(ServerPlayer p, String json) {
-        server = p.getServer();
+        server = p.level().getServer();
         IMPL.onEdit(p, json);
     }
 

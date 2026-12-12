@@ -13,7 +13,7 @@ These come from vanilla statistics and update every few seconds. On some servers
 Turn on *Hide vanilla sidebar*, or move your board with *Screen position*.
 
 **Does it work on servers?**
-Yes. On its own it is client-side: nothing to install on the server. If the server also installs it, the server owner can use the [[Server Mode]] (Minecraft 26.4).
+Yes. On its own it is client-side: nothing to install on the server. If the server also installs it, the server owner can use the [[Server Mode]] (all versions).
 
 **Which file do I download?**
 The file name says the loader and the Minecraft version: `custom-scoreboard-<mod version>+<loader>-<Minecraft version>.jar`. Quilt uses the Fabric file. See [[Installation]] for the full list.

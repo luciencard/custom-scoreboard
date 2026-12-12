@@ -3,9 +3,9 @@
 ## Which file?
 Every file name says the loader and the Minecraft version:
 
-`custom-scoreboard-1.1.0+<loader>-<Minecraft version>.jar`
+`custom-scoreboard-1.2.0+<loader>-<Minecraft version>.jar`
 
-For example `custom-scoreboard-1.1.0+fabric-1.20.1.jar` is for **Fabric (or Quilt) on Minecraft 1.20.1**. Quilt uses the Fabric file.
+For example `custom-scoreboard-1.2.0+fabric-1.20.1.jar` is for **Fabric (or Quilt) on Minecraft 1.20.1**. Quilt uses the Fabric file.
 
 ## Supported versions
 | Minecraft | Fabric / Quilt | NeoForge | Forge |
@@ -38,4 +38,4 @@ Fabric API is **not** needed in your game.
 
 ## Servers
 - **Nothing to install on the server** if every player just wants their own scoreboard. It works on any server.
-- **To give everyone the same scoreboard**, install the mod on the server too and use the [[Server Mode]] (Minecraft 26.4, on Fabric, NeoForge and Forge). A Fabric server also needs **Fabric API**.
+- **To give everyone the same scoreboard**, install the mod on the server too and use the [[Server Mode]] (every supported version and loader). A Fabric server also needs **Fabric API**.

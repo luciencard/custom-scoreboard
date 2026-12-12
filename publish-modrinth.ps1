@@ -18,7 +18,21 @@ $api = "https://api.modrinth.com/v2"
 
 $proj = Invoke-RestMethod "$api/project/$Project" -Headers $headers
 Write-Host "Project: $($proj.title) ($($proj.id))"
-$existing = @((Invoke-RestMethod "$api/project/$($proj.id)/version" -Headers $headers) | ForEach-Object { $_.version_number })
+$existingVersions = @(Invoke-RestMethod "$api/project/$($proj.id)/version" -Headers $headers)
+$existing = @($existingVersions | ForEach-Object { $_.version_number })
+
+# Modrinth sets the environment per version: the mod is needed on the client, optional on the server (server mode)
+$environment = "client_only_server_optional"
+function Set-Environment($versionId) {
+    $body = @{ environment = $environment } | ConvertTo-Json
+    try {
+        Invoke-RestMethod "https://api.modrinth.com/v3/version/$versionId" -Method Patch -Headers $headers -ContentType "application/json" -Body $body | Out-Null
+        return $true
+    } catch { Write-Host "  environment not set for $versionId : $($_.Exception.Message)" -ForegroundColor Yellow; return $false }
+}
+$fixed = 0
+foreach ($v in $existingVersions) { if (Set-Environment $v.id) { $fixed++ } }
+Write-Host "Environment set on $fixed existing versions."
 
 # Changelog = the newest section of CHANGELOG.md
 $cl = Get-Content (Join-Path $PSScriptRoot "CHANGELOG.md") -Raw -Encoding UTF8
@@ -57,7 +71,11 @@ foreach ($jar in $jars) {
         -H "Authorization: $token" -H "User-Agent: custom-scoreboard-publisher" `
         -F "data=<$tmp;type=application/json" -F "file=@$($jar.FullName);type=application/java-archive"
     $code = ($out -split "`n")[-1]
-    if ($code -eq "200") { Write-Host "ok    $number"; $ok++ }
+    if ($code -eq "200") {
+        Write-Host "ok    $number"; $ok++
+        $created = ($out -split "`n")[0] | ConvertFrom-Json
+        Set-Environment $created.id | Out-Null
+    }
     else { Write-Host "FAIL  $number ($code): $(($out -split "`n")[0])" -ForegroundColor Red; $fail++ }
     Start-Sleep -Milliseconds 400
 }

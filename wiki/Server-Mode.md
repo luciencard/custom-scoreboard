@@ -2,7 +2,7 @@
 
 With the server mode, **the server decides what the scoreboard looks like** and every player who has the mod sees the same board. Operators control everything and can let chosen players edit it too.
 
-> Available on **Minecraft 26.4** (Fabric with Fabric API, NeoForge and Forge). Players without the mod can still join: they just don't see the board.
+> Available on **every supported version**: Fabric/Quilt 1.16.2 – 26.4 (the server needs Fabric API), NeoForge 1.20.6 – 26.4 and Forge 1.21.3 – 26.4. Players without the mod can still join: they just don't see the board.
 
 ## Setup
 1. Install Custom Scoreboard on the **server** (Fabric servers also need **Fabric API**).
