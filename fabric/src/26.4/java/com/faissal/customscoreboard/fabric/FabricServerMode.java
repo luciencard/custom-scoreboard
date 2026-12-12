@@ -16,10 +16,10 @@ public final class FabricServerMode {
     public static void init() {
         PayloadTypeRegistry.clientboundPlay().register(SyncPayload.TYPE, SyncPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(EditPayload.TYPE, EditPayload.CODEC);
-        ServerMode.init(FabricLoader.getInstance().getConfigDir(), (player, payload) -> {
-            if (ServerPlayNetworking.canSend(player, SyncPayload.TYPE)) ServerPlayNetworking.send(player, payload);
+        ServerMode.init(FabricLoader.getInstance().getConfigDir(), (player, json) -> {
+            if (ServerPlayNetworking.canSend(player, SyncPayload.TYPE)) ServerPlayNetworking.send(player, new SyncPayload(json));
         });
-        ServerPlayNetworking.registerGlobalReceiver(EditPayload.TYPE, (payload, context) -> ServerMode.onEdit(context.player(), payload));
+        ServerPlayNetworking.registerGlobalReceiver(EditPayload.TYPE, (payload, context) -> ServerMode.onEdit(context.player(), payload.json()));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerMode.sync(handler.getPlayer()));
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> ServerMode.registerCommands(dispatcher));
     }

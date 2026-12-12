@@ -32,6 +32,9 @@ public final class ScoreboardHud {
         ScoreboardConfig cfg = ScoreboardConfig.get();
         Minecraft mc = Minecraft.getInstance();
         if (!cfg.enabled || mc.player == null || mc.level == null) return;
+        // server mode: the player may hide the server scoreboard for themselves if the server allows it
+        if (com.faissal.customscoreboard.server.ClientServerState.managed && com.faissal.customscoreboard.server.ClientServerState.playersCanHide
+                && !com.faissal.customscoreboard.server.ClientServerState.localConfig().enabled) return;
         if (mc.screen instanceof ScoreboardConfigScreen) return;
         requestStatsIfNeeded(mc, cfg);
         List<Line> lines = collectLines(mc, cfg);

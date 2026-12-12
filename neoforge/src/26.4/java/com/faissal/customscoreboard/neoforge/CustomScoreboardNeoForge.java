@@ -2,16 +2,16 @@ package com.faissal.customscoreboard.neoforge;
 
 import com.faissal.customscoreboard.CustomScoreboard;
 import com.faissal.customscoreboard.client.ScoreboardConfigScreen;
+import com.faissal.customscoreboard.server.ClientServerState;
+import com.faissal.customscoreboard.server.EditPayload;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLPaths;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
-import com.faissal.customscoreboard.server.ClientServerState;
-import com.faissal.customscoreboard.server.EditPayload;
 
 @Mod(value = CustomScoreboard.MOD_ID, dist = Dist.CLIENT)
 public class CustomScoreboardNeoForge {

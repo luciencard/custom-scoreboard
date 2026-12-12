@@ -20,14 +20,14 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 @Mod(CustomScoreboard.MOD_ID)
 public class CustomScoreboardNeoForgeCommon {
     public CustomScoreboardNeoForgeCommon(IEventBus modBus) {
-        ServerMode.init(FMLPaths.CONFIGDIR.get(), (player, payload) -> {
-            if (player.connection.hasChannel(SyncPayload.TYPE)) PacketDistributor.sendToPlayer(player, payload);
+        ServerMode.init(FMLPaths.CONFIGDIR.get(), (player, json) -> {
+            if (player.connection.hasChannel(SyncPayload.TYPE)) PacketDistributor.sendToPlayer(player, new SyncPayload(json));
         });
         modBus.addListener(RegisterPayloadHandlersEvent.class, e -> e.registrar("1").optional()
                 .playToClient(SyncPayload.TYPE, SyncPayload.CODEC,
                         (payload, ctx) -> ctx.enqueueWork(() -> ClientServerState.apply(ServerBoard.readSync(payload.json()))))
                 .playToServer(EditPayload.TYPE, EditPayload.CODEC,
-                        (payload, ctx) -> ctx.enqueueWork(() -> ServerMode.onEdit((ServerPlayer) ctx.player(), payload))));
+                        (payload, ctx) -> ctx.enqueueWork(() -> ServerMode.onEdit((ServerPlayer) ctx.player(), payload.json()))));
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, e -> ServerMode.registerCommands(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> {
             if (e.getEntity() instanceof ServerPlayer sp) ServerMode.sync(sp);

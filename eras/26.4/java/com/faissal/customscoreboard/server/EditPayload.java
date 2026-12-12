@@ -6,7 +6,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-/** Player -> server: new server scoreboard settings made in the settings screen (JSON). */
+/** Player -> server: the edited server scoreboard (JSON). The server checks the permission. */
 public record EditPayload(String json) implements CustomPacketPayload {
     public static final Type<EditPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath("customscoreboard", "edit"));
     public static final StreamCodec<RegistryFriendlyByteBuf, EditPayload> CODEC =

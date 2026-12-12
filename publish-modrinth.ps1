@@ -33,7 +33,8 @@ foreach ($jar in $jars) {
     $number = "$($Matches.ver)+$($Matches.loader)-$($Matches.mc)"
     if ($existing -contains $number) { Write-Host "skip  $number (already on Modrinth)"; $skip++; continue }
     $loader = $Matches.loader; $mc = $Matches.mc
-    $loaders = if ($loader -eq "fabric") { @("fabric", "quilt") } else { @($loader) }
+    # @(...) around the if: PowerShell would turn a one-item array into a plain string
+    $loaders = @(if ($loader -eq "fabric") { "fabric", "quilt" } else { $loader })
     $loaderName = @{ fabric = "Fabric/Quilt"; neoforge = "NeoForge"; forge = "Forge" }[$loader]
     $deps = @()
     # Server mode on a Fabric server needs Fabric API (optional for players)

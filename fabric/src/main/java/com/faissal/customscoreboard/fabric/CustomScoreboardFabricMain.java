@@ -8,7 +8,8 @@ public class CustomScoreboardFabricMain implements ModInitializer {
     @Override
     public void onInitialize() {
         if (FabricLoader.getInstance().isModLoaded("fabric-networking-api-v1")
-                && FabricLoader.getInstance().isModLoaded("fabric-command-api-v2")) {
+                && (FabricLoader.getInstance().isModLoaded("fabric-command-api-v2")
+                    || FabricLoader.getInstance().isModLoaded("fabric-command-api-v1"))) {
             CustomScoreboardFabric.callIfPresent("com.faissal.customscoreboard.fabric.FabricServerMode");
         }
     }

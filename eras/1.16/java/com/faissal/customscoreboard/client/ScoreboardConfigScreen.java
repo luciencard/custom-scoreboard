@@ -1,5 +1,7 @@
 package com.faissal.customscoreboard.client;
 
+import com.faissal.customscoreboard.server.ClientServerState;
+
 import com.faissal.customscoreboard.config.ScoreboardConfig;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -149,6 +151,20 @@ public class ScoreboardConfigScreen extends Screen {
             }
         }
 
+        // Server mode: a player who may not edit the server scoreboard only gets to look at it
+        if (ClientServerState.managed && !ClientServerState.canEdit) {
+            for (Object child : children()) {
+                if (child instanceof net.minecraft.client.gui.components.AbstractWidget) ((net.minecraft.client.gui.components.AbstractWidget) child).active = false;
+            }
+            if (ClientServerState.playersCanHide) {
+                final ScoreboardConfig own = ClientServerState.localConfig();
+                addButton(toggle(this.width / 2 - 100, this.height - 52, 200, "server.show", own.enabled, v -> {
+                    own.enabled = v;
+                    ScoreboardConfig.save();
+                }));
+            }
+        }
+
         addButton(com.faissal.customscoreboard.client.ButtonCompat.builder(new TranslatableComponent("gui.done"), b -> onClose())
                 .bounds(this.width / 2 - 100, this.height - 26, 200, 20).build());
     }
@@ -220,6 +236,9 @@ public class ScoreboardConfigScreen extends Screen {
         List<ScoreboardHud.Line> lines = mc.player != null ? ScoreboardHud.collectLines(mc, cfg) : ScoreboardHud.sampleLines(cfg);
         int px = Math.min(previewX, this.width - 60);
         this.font.drawShadow(g, t("preview"), px, 40, 0xFFAAAAAA);
+        if (ClientServerState.managed) {
+            this.font.drawShadow(g, t(ClientServerState.canEdit ? "server.editing" : "server.locked"), 10, this.height - 40, ClientServerState.canEdit ? 0xFF55FF55 : 0xFFFFAA00);
+        }
         if (cfg.enabled) {
             ScoreboardHud.draw(g, this.font, cfg, lines, this.width, this.height, new int[]{px, 52});
         }
@@ -227,7 +246,8 @@ public class ScoreboardConfigScreen extends Screen {
 
     @Override
     public void onClose() {
-        ScoreboardConfig.save();
+        if (ClientServerState.managed) ClientServerState.sendEdit(); // the server checks the permission again
+        else ScoreboardConfig.save();
         this.minecraft.setScreen(parent);
     }
 
