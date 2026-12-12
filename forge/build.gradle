@@ -50,7 +50,8 @@ repositories {
 
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${mcVersion}-${forgeVersion}")
-    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.6'
+    // EventBus 7 (Forge 56 = Minecraft 1.21.6 and newer) has a compile-time checker; older Forge uses EventBus 6
+    if (forgeMajor.toInteger() >= 56) annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.6'
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

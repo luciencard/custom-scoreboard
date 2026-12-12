@@ -51,6 +51,11 @@ dependencies {
 	if (fabricApi) {
 		if (obfuscated) modCompileOnly "net.fabricmc.fabric-api:fabric-api:${fabricApi}"
 		else compileOnly "net.fabricmc.fabric-api:fabric-api:${fabricApi}"
+		// Only for ./gradlew runServer / runClient: not a dependency of the published jar
+		if (project.hasProperty('withFabricApi')) {
+			if (obfuscated) modLocalRuntime "net.fabricmc.fabric-api:fabric-api:${fabricApi}"
+			else localRuntime "net.fabricmc.fabric-api:fabric-api:${fabricApi}"
+		}
 	}
 	if (obfuscated) {
 		mappings loom.officialMojangMappings()
