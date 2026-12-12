@@ -2,13 +2,14 @@
 
 # Custom Scoreboard
 
-**Your own personal scoreboard on the HUD for Minecraft 26.4.** Name it, choose what it shows (XP, deaths, kills, health, hunger and 12 more stats) and change its colors, size and position, all from **Options → Scoreboard...**
+**Your own personal scoreboard on the HUD, for Minecraft 1.16.2 up to 26.4.** Name it, choose what it shows (XP, deaths, kills, health, hunger and 12 more stats) and change its colors, size and position, all from **Options → Scoreboard...**
 
 ![Custom Scoreboard in game](docs/screenshot.png)
 
 - **Loaders:** Fabric, Quilt, Forge, NeoForge
-- **Client-side only:** works in singleplayer and on any server
-- **No dependencies:** Fabric API is not needed
+- **Works everywhere:** singleplayer and any server, nothing needed on the server
+- **Server mode (26.4):** install it on the server too, and operators choose one scoreboard for everyone, and who may edit it
+- **No dependencies on the client:** Fabric API is not needed (only a Fabric *server* using the server mode needs it)
 
 📥 **Download:** [Modrinth](https://modrinth.com/mod/custom-scoreboard)
 📖 **Wiki:** [How to use it](https://github.com/luciencard/custom-scoreboard/wiki)
@@ -20,7 +21,9 @@
 - Colors for title, labels, values, background and accent (16 presets or any `#HEX`)
 - Background and title opacity, text shadow, accent bar, bold or rainbow title, title alignment, line numbers
 - Size 50–250 %, 6 screen positions, X/Y offset, padding, line spacing
+- Border: on/off, color or rainbow, 1–4 px thickness, opacity, square or rounded corners
 - Live preview, option to hide the vanilla sidebar
+- Server mode: `/csb` command, operators control the board and can allow players to edit it
 - English and French
 
 ## Building

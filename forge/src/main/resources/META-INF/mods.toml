@@ -8,6 +8,8 @@ modId="customscoreboard"
 version="${mod_version}"
 displayName="Custom Scoreboard"
 logoFile="assets/customscoreboard/icon.png"
+# Players without the mod can still join a server that has it (and the other way round)
+displayTest="IGNORE_ALL_VERSION"
 authors="Faissal"
 displayURL="https://modrinth.com/mod/custom-scoreboard"
 description='''
@@ -19,11 +21,11 @@ A fully customizable personal scoreboard HUD: show your XP, deaths, kills, healt
     mandatory=true
     versionRange="[${forge_major},)"
     ordering="NONE"
-    side="CLIENT"
+    side="BOTH"
 
 [[dependencies.customscoreboard]]
     modId="minecraft"
     mandatory=true
     versionRange="${minecraft_version_range}"
     ordering="NONE"
-    side="CLIENT"
+    side="BOTH"
