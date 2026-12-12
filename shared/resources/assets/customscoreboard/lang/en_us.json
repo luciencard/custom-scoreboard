@@ -63,5 +63,8 @@
   "customscoreboard.option.borderRainbow": "Rainbow border",
   "customscoreboard.option.borderStyle": "Corners",
   "customscoreboard.border.square": "Square",
-  "customscoreboard.border.rounded": "Rounded"
+  "customscoreboard.border.rounded": "Rounded",
+  "customscoreboard.server.editing": "You are editing the SERVER scoreboard (everyone sees it)",
+  "customscoreboard.server.locked": "This server sets the scoreboard - ask an operator to change it",
+  "customscoreboard.server.show": "Show the server scoreboard"
 }

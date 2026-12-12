@@ -156,6 +156,14 @@ public final class ScoreboardHud {
         if (shadow) font.drawShadow(g, s, x, y, color); else font.draw(g, s, x, y, color);
     }
 
+    /** Old versions have no getFps(): read the number at the start of the F3 fps text. */
+    private static String fps(Minecraft mc) {
+        String s = mc.fpsString == null ? "" : mc.fpsString;
+        int i = 0;
+        while (i < s.length() && Character.isDigit(s.charAt(i))) i++;
+        return i == 0 ? "?" : s.substring(0, i);
+    }
+
     private static String prefix(ScoreboardConfig cfg, int i) {
         return cfg.showLineNumbers ? (i + 1) + ". " : "";
     }
@@ -211,7 +219,7 @@ public final class ScoreboardHud {
         }
         if (cfg.showJumps) out.add(new Line(tr("jumps"), String.valueOf(stats.getValue(Stats.CUSTOM, Stats.JUMP))));
         if (cfg.showTimePlayed) {
-            int ticks = stats.getValue(Stats.CUSTOM, Stats.PLAY_TIME);
+            int ticks = stats.getValue(Stats.CUSTOM, Stats.PLAY_ONE_MINUTE);
             int min = ticks / 1200;
             out.add(new Line(tr("timePlayed"), (min / 60) + "h " + (min % 60) + "m"));
         }
@@ -220,13 +228,13 @@ public final class ScoreboardHud {
             out.add(new Line(tr("coords"), b.getX() + " " + b.getY() + " " + b.getZ()));
         }
         if (cfg.showBiome && mc.level != null) {
-            String biome = mc.level.getBiome(p.blockPosition()).unwrapKey()
-                    .map(k -> new TranslatableComponent("biome." + k.location().getNamespace() + "." + k.location().getPath()).getString())
-                    .orElse("?");
+            net.minecraft.resources.ResourceLocation id = mc.level.registryAccess().registryOrThrow(net.minecraft.core.Registry.BIOME_REGISTRY)
+                    .getKey(mc.level.getBiome(p.blockPosition()));
+            String biome = id == null ? "?" : new TranslatableComponent("biome." + id.getNamespace() + "." + id.getPath()).getString();
             out.add(new Line(tr("biome"), biome));
         }
         if (cfg.showDay && mc.level != null) out.add(new Line(tr("day"), String.valueOf(mc.level.getDayTime() / 24000L + 1)));
-        if (cfg.showFps) out.add(new Line(tr("fps"), String.valueOf(mc.getFps())));
+        if (cfg.showFps) out.add(new Line(tr("fps"), fps(mc)));
         if (cfg.showPing && mc.getConnection() != null) {
             PlayerInfo info = mc.getConnection().getPlayerInfo(p.getUUID());
             out.add(new Line(tr("ping"), (info == null ? 0 : info.getLatency()) + " ms"));

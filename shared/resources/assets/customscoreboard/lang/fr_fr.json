@@ -63,5 +63,8 @@
   "customscoreboard.option.borderRainbow": "Contour arc-en-ciel",
   "customscoreboard.option.borderStyle": "Coins",
   "customscoreboard.border.square": "Carrés",
-  "customscoreboard.border.rounded": "Arrondis"
+  "customscoreboard.border.rounded": "Arrondis",
+  "customscoreboard.server.editing": "Tu modifies le scoreboard du SERVEUR (tout le monde le voit)",
+  "customscoreboard.server.locked": "Ce serveur impose le scoreboard - demande à un opérateur",
+  "customscoreboard.server.show": "Afficher le scoreboard du serveur"
 }

@@ -9,13 +9,24 @@ body:
     id: loader
     attributes:
       label: Mod loader
-      options: [Fabric, Quilt, NeoForge]
+      options: [Fabric, Quilt, Forge, NeoForge]
     validations: { required: true }
   - type: input
     id: mc
     attributes:
       label: Minecraft version
-      placeholder: "26.4"
+      description: Any version from 1.16.2 to 26.4 (see the Installation page of the wiki).
+      placeholder: "1.21.1"
+    validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options:
+        - Singleplayer
+        - Multiplayer, server WITHOUT the mod
+        - Multiplayer, server WITH the mod (server mode)
+        - LAN world
     validations: { required: true }
   - type: input
     id: mod

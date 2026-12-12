@@ -12,6 +12,14 @@ public final class ClientServerState {
     public static boolean canEdit = false;
     /** True if the server lets players hide the board for themselves. */
     public static boolean playersCanHide = true;
+    /** Set by the loader: sends the edited server board (JSON) to the server. */
+    public static java.util.function.Consumer<String> editSender = json -> {};
+
+    /** Called when the settings screen closes while the server board is shown. */
+    public static void sendEdit() {
+        if (managed && canEdit) editSender.accept(ScoreboardConfig.get().toJson());
+    }
+
     /** The player's own settings, kept aside while the server board is shown. */
     private static ScoreboardConfig local = null;
 

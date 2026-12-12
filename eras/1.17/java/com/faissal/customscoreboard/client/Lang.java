@@ -25,7 +25,7 @@ public final class Lang {
             Map<String, String> map = new HashMap<>();
             try (InputStream in = Lang.class.getResourceAsStream("/assets/customscoreboard/lang/" + c + ".json")) {
                 if (in != null) {
-                    JsonObject obj = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+                    JsonObject obj = new com.google.gson.Gson().fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), JsonObject.class);
                     obj.entrySet().forEach(e -> map.put(e.getKey(), e.getValue().getAsString()));
                 }
             } catch (Exception ignored) {}

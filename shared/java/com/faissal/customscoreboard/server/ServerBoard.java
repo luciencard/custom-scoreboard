@@ -50,6 +50,11 @@ public final class ServerBoard {
         save();
     }
 
+    /** Reads the file again (after it was edited by hand). */
+    public static void reloadFromDisk() {
+        if (file != null) load(file.getParent());
+    }
+
     public static void save() {
         if (file == null) return;
         try {

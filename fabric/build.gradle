@@ -47,6 +47,11 @@ loom {
 
 dependencies {
 	minecraft "com.mojang:minecraft:${mcVersion}"
+	def fabricApi = project.findProperty("fabric_api_${mcVersion}")
+	if (fabricApi) {
+		if (obfuscated) modCompileOnly "net.fabricmc.fabric-api:fabric-api:${fabricApi}"
+		else compileOnly "net.fabricmc.fabric-api:fabric-api:${fabricApi}"
+	}
 	if (obfuscated) {
 		mappings loom.officialMojangMappings()
 		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
@@ -62,5 +67,5 @@ processResources {
 	filesMatching(["fabric.mod.json", "customscoreboard.mixins.json"]) { expand props }
 }
 
-tasks.withType(JavaCompile).configureEach { it.options.release = javaRelease; it.options.encoding = 'UTF-8' }
+tasks.withType(JavaCompile).configureEach { it.options.release = javaRelease; it.options.encoding = 'UTF-8'; it.options.compilerArgs << '-Xlint:-options' }
 java { sourceCompatibility = JavaVersion.toVersion(javaRelease); targetCompatibility = JavaVersion.toVersion(javaRelease) }

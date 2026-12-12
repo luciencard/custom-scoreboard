@@ -109,7 +109,8 @@ public class ScoreboardConfigScreen extends Screen {
                 addRenderableWidget(toggle(x0 + 202, sy, colW, "option.shadow", cfg.textShadow, v -> cfg.textShadow = v)); sy += step;
                 addRenderableWidget(toggle(x0 + 202, sy, colW, "option.accentBar", cfg.showAccentBar, v -> cfg.showAccentBar = v)); sy += step;
                 addRenderableWidget(CycleButton.<ScoreboardConfig.TitleAlign>builder(
-                                a -> t("align." + a.name().toLowerCase(Locale.ROOT)), cfg.titleAlign)
+                                a -> t("align." + a.name().toLowerCase(Locale.ROOT)))
+                        .withInitialValue(cfg.titleAlign)
                         .withValues(ScoreboardConfig.TitleAlign.values())
                         .create(x0 + 202, sy, colW, 20, t("option.titleAlign"), (b, v) -> cfg.titleAlign = v));
                 previewX = x0 + 202 + colW + 12;
@@ -124,13 +125,15 @@ public class ScoreboardConfigScreen extends Screen {
                 addRenderableWidget(new IntSlider(x1, y, colW, "option.borderOpacity", 0, 100, "%", () -> cfg.borderOpacity, v -> cfg.borderOpacity = v));
                 y += step;
                 addRenderableWidget(CycleButton.<ScoreboardConfig.BorderStyle>builder(
-                                a -> t("border." + a.name().toLowerCase(Locale.ROOT)), cfg.borderStyle)
+                                a -> t("border." + a.name().toLowerCase(Locale.ROOT)))
+                        .withInitialValue(cfg.borderStyle)
                         .withValues(ScoreboardConfig.BorderStyle.values())
                         .create(x0, y, colW, 20, t("option.borderStyle"), (b, v) -> cfg.borderStyle = v));
             }
             case POSITION -> {
                 addRenderableWidget(CycleButton.<ScoreboardConfig.Anchor>builder(
-                                a -> t("anchor." + a.name().toLowerCase(Locale.ROOT)), cfg.anchor)
+                                a -> t("anchor." + a.name().toLowerCase(Locale.ROOT)))
+                        .withInitialValue(cfg.anchor)
                         .withValues(ScoreboardConfig.Anchor.values())
                         .create(x0, y, colW * 2 + 4, 20, t("option.anchor"), (b, v) -> cfg.anchor = v));
                 y += step;
@@ -160,8 +163,8 @@ public class ScoreboardConfigScreen extends Screen {
         hex.setMaxLength(7);
         hex.setValue(String.format("#%06X", current));
         CycleButton<Integer> cycle = CycleButton.<Integer>builder(
-                        i -> Component.literal("██ ").withStyle(st -> st.withColor(PALETTE[i])).append(Component.literal(PALETTE_NAMES[i]).withStyle(st -> st.withColor(0xFFFFFF))),
-                        startIdx < 0 ? 0 : startIdx)
+                        i -> Component.literal("██ ").withStyle(st -> st.withColor(PALETTE[i])).append(Component.literal(PALETTE_NAMES[i]).withStyle(st -> st.withColor(0xFFFFFF))))
+                .withInitialValue(startIdx < 0 ? 0 : startIdx)
                 .withValues(values)
                 .create(x, y, w, 20, t(key), (b, i) -> {
                     set.accept(PALETTE[i]);
