@@ -23,12 +23,13 @@ $existing = @($existingVersions | ForEach-Object { $_.version_number })
 
 # Modrinth sets the environment per version: the mod is needed on the client, optional on the server (server mode)
 $environment = "client_only_server_optional"
+$envTmp = Join-Path $env:TEMP "modrinth-env.json"
 function Set-Environment($versionId) {
-    $body = @{ environment = $environment } | ConvertTo-Json
-    try {
-        Invoke-RestMethod "https://api.modrinth.com/v3/version/$versionId" -Method Patch -Headers $headers -ContentType "application/json" -Body $body | Out-Null
-        return $true
-    } catch { Write-Host "  environment not set for $versionId : $($_.Exception.Message)" -ForegroundColor Yellow; return $false }
+    [IO.File]::WriteAllText($envTmp, "{""environment"":""$environment""}", (New-Object Text.UTF8Encoding $false))
+    $code = & curl.exe -s -o NUL -w "%{http_code}" -X PATCH "https://api.modrinth.com/v3/version/$versionId" `
+        -H "Authorization: $token" -H "User-Agent: custom-scoreboard-publisher" -H "Content-Type: application/json" --data-binary "@$envTmp"
+    if ($code -eq "204") { return $true }
+    Write-Host "  environment not set for $versionId ($code)" -ForegroundColor Yellow; return $false
 }
 $fixed = 0
 foreach ($v in $existingVersions) { if (Set-Environment $v.id) { $fixed++ } }
