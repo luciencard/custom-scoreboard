@@ -234,7 +234,7 @@ public class ScoreboardConfigScreen extends Screen {
         int px = Math.min(previewX, this.width - 60);
         g.drawString(this.font, t("preview"), px, 40, 0xFFAAAAAA);
         if (ClientServerState.managed) {
-            g.drawString(this.font, t(ClientServerState.canEdit ? "server.editing" : "server.locked"), 10, this.height - 40, ClientServerState.canEdit ? 0xFF55FF55 : 0xFFFFAA00);
+            g.drawString(this.font, t(ClientServerState.canEdit ? "server.editing" : "server.locked"), 10, this.height - 64, ClientServerState.canEdit ? 0xFF55FF55 : 0xFFFFAA00);
         }
         if (cfg.enabled) {
             ScoreboardHud.draw(g, this.font, cfg, lines, this.width, this.height, new int[]{px, 52});

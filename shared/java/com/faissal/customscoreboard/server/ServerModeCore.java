@@ -66,54 +66,82 @@ public abstract class ServerModeCore<S, P> {
 
     // ---- command ----
 
+    /** Who sees the operator subcommands. Minecraft 26.4 only accepts its own permission checks here. */
+    protected java.util.function.Predicate<S> opRequirement() { return this::isOperator; }
+
+    /** Who sees /csb at all; null = everyone (the command itself then refuses players who may not edit). */
+    protected java.util.function.Predicate<S> editorRequirement() { return this::canEditSource; }
+
+    /** Runs the command only for operators and allowed players. */
+    private com.mojang.brigadier.Command<S> editor(com.mojang.brigadier.Command<S> cmd) {
+        return c -> canEditSource(c.getSource()) ? cmd.run(c) : fail(c, "You are not allowed to edit the server scoreboard.");
+    }
+
+    /** Runs the command only for operators. */
+    private com.mojang.brigadier.Command<S> op(com.mojang.brigadier.Command<S> cmd) {
+        return c -> isOperator(c.getSource()) ? cmd.run(c) : fail(c, "Only operators can do that.");
+    }
+
     private static <T> LiteralArgumentBuilder<T> lit(String name) { return LiteralArgumentBuilder.literal(name); }
-    private static <T> RequiredArgumentBuilder<T, String> word(String name) { return RequiredArgumentBuilder.argument(name, StringArgumentType.word()); }
+    private RequiredArgumentBuilder<S, String> word(String name) { return RequiredArgumentBuilder.argument(name, wordType()); }
+
+    /** Text argument types. Minecraft 26.4 only accepts its own wrappers of these. */
+    protected com.mojang.brigadier.arguments.ArgumentType<String> wordType() { return StringArgumentType.word(); }
+    protected com.mojang.brigadier.arguments.ArgumentType<String> greedyType() { return StringArgumentType.greedyString(); }
+    protected String text(CommandContext<S> c, String name) { return StringArgumentType.getString(c, name); }
+
+    /** Tab suggestions from a list of names. Minecraft 26.4 only accepts its own suggestion wrappers. */
+    protected com.mojang.brigadier.suggestion.SuggestionProvider<S> suggest(java.util.function.Supplier<Iterable<String>> names) {
+        return (c, b) -> fill(b, names.get());
+    }
+
+    protected static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> fill(
+            com.mojang.brigadier.suggestion.SuggestionsBuilder b, Iterable<String> names) {
+        String typed = b.getRemaining().toLowerCase();
+        for (String n : names) if (n.toLowerCase().startsWith(typed)) b.suggest(n);
+        return b.buildFuture();
+    }
+
+    private Iterable<String> onlineNames() {
+        List<String> names = new java.util.ArrayList<String>();
+        for (P p : onlinePlayers(null)) names.add(nameOf(p));
+        return names;
+    }
 
     public void register(CommandDispatcher<S> d) {
         LiteralArgumentBuilder<S> root = ServerModeCore.<S>lit("customscoreboard")
-                .requires(this::canEditSource)
-                .executes(this::status)
-                .then(ServerModeCore.<S>lit("server").requires(this::isOperator)
-                        .then(ServerModeCore.<S>lit("on").executes(c -> setEnforced(c, true)))
-                        .then(ServerModeCore.<S>lit("off").executes(c -> setEnforced(c, false))))
-                .then(ServerModeCore.<S>lit("playershide").requires(this::isOperator)
-                        .then(ServerModeCore.<S>lit("on").executes(c -> setPlayersCanHide(c, true)))
-                        .then(ServerModeCore.<S>lit("off").executes(c -> setPlayersCanHide(c, false))))
-                .then(ServerModeCore.<S>lit("allow").requires(this::isOperator)
-                        .then(ServerModeCore.<S>word("player")
-                                .suggests((c, b) -> {
-                                    for (P p : onlinePlayers(c.getSource())) b.suggest(nameOf(p));
-                                    return b.buildFuture();
-                                })
-                                .executes(c -> allow(c, true))))
-                .then(ServerModeCore.<S>lit("disallow").requires(this::isOperator)
-                        .then(ServerModeCore.<S>word("player")
-                                .suggests((c, b) -> {
-                                    for (String n : ServerBoard.get().editors) b.suggest(n);
-                                    return b.buildFuture();
-                                })
-                                .executes(c -> allow(c, false))))
-                .then(ServerModeCore.<S>lit("editors").executes(this::listEditors))
+                .executes(editor(this::status))
+                .then(ServerModeCore.<S>lit("server").requires(opRequirement())
+                        .then(ServerModeCore.<S>lit("on").executes(op(c -> setEnforced(c, true))))
+                        .then(ServerModeCore.<S>lit("off").executes(op(c -> setEnforced(c, false)))))
+                .then(ServerModeCore.<S>lit("playershide").requires(opRequirement())
+                        .then(ServerModeCore.<S>lit("on").executes(op(c -> setPlayersCanHide(c, true))))
+                        .then(ServerModeCore.<S>lit("off").executes(op(c -> setPlayersCanHide(c, false)))))
+                .then(ServerModeCore.<S>lit("allow").requires(opRequirement())
+                        .then(word("player")
+                                .suggests(suggest(this::onlineNames))
+                                .executes(op(c -> allow(c, true)))))
+                .then(ServerModeCore.<S>lit("disallow").requires(opRequirement())
+                        .then(word("player")
+                                .suggests(suggest(() -> new java.util.ArrayList<String>(ServerBoard.get().editors)))
+                                .executes(op(c -> allow(c, false)))))
+                .then(ServerModeCore.<S>lit("editors").executes(editor(this::listEditors)))
                 .then(ServerModeCore.<S>lit("set")
-                        .then(ServerModeCore.<S>word("option")
-                                .suggests((c, b) -> {
-                                    String typed = b.getRemaining().toLowerCase();
-                                    for (String n : ScoreboardConfig.optionNames()) if (n.toLowerCase().startsWith(typed)) b.suggest(n);
-                                    return b.buildFuture();
-                                })
-                                .then(RequiredArgumentBuilder.<S, String>argument("value", StringArgumentType.greedyString()).executes(this::set))))
+                        .then(word("option")
+                                .suggests(suggest(() -> new java.util.ArrayList<String>(ScoreboardConfig.optionNames())))
+                                .then(RequiredArgumentBuilder.<S, String>argument("value", greedyType()).executes(editor(this::set)))))
                 .then(ServerModeCore.<S>lit("get")
-                        .then(ServerModeCore.<S>word("option")
-                                .suggests((c, b) -> {
-                                    String typed = b.getRemaining().toLowerCase();
-                                    for (String n : ScoreboardConfig.optionNames()) if (n.toLowerCase().startsWith(typed)) b.suggest(n);
-                                    return b.buildFuture();
-                                })
-                                .executes(this::get)))
-                .then(ServerModeCore.<S>lit("reset").executes(this::reset))
-                .then(ServerModeCore.<S>lit("reload").requires(this::isOperator).executes(this::reload));
+                        .then(word("option")
+                                .suggests(suggest(() -> new java.util.ArrayList<String>(ScoreboardConfig.optionNames())))
+                                .executes(editor(this::get))))
+                .then(ServerModeCore.<S>lit("reset").executes(editor(this::reset)))
+                .then(ServerModeCore.<S>lit("reload").requires(opRequirement()).executes(op(this::reload)));
+        java.util.function.Predicate<S> who = editorRequirement();
+        if (who != null) root.requires(who);
         LiteralCommandNode<S> node = d.register(root);
-        d.register(ServerModeCore.<S>lit("csb").requires(this::canEditSource).executes(this::status).redirect(node));
+        LiteralArgumentBuilder<S> alias = ServerModeCore.<S>lit("csb").executes(editor(this::status)).redirect(node);
+        if (who != null) alias.requires(who);
+        d.register(alias);
     }
 
     private void ok(CommandContext<S> c, String msg) { reply(c.getSource(), "[Custom Scoreboard] " + msg, true); }
@@ -144,7 +172,7 @@ public abstract class ServerModeCore<S, P> {
     }
 
     private int allow(CommandContext<S> c, boolean allow) {
-        String name = StringArgumentType.getString(c, "player");
+        String name = text(c, "player");
         boolean changed = allow ? ServerBoard.get().addEditor(name) : ServerBoard.get().removeEditor(name);
         syncAll(c.getSource());
         if (allow) ok(c, changed ? name + " can now edit the server scoreboard." : name + " could already edit it.");
@@ -159,8 +187,8 @@ public abstract class ServerModeCore<S, P> {
     }
 
     private int set(CommandContext<S> c) {
-        String option = StringArgumentType.getString(c, "option");
-        String value = StringArgumentType.getString(c, "value");
+        String option = text(c, "option");
+        String value = text(c, "value");
         String err = ServerBoard.get().board.setOption(option, value);
         if (err != null) return fail(c, err);
         ServerBoard.save();
@@ -170,7 +198,7 @@ public abstract class ServerModeCore<S, P> {
     }
 
     private int get(CommandContext<S> c) {
-        String option = StringArgumentType.getString(c, "option");
+        String option = text(c, "option");
         String v = ServerBoard.get().board.getOption(option);
         if (v == null) return fail(c, "Unknown option: " + option);
         ok(c, option + " = " + v);

@@ -44,6 +44,23 @@ public final class ServerMode {
     }
 
     private static final class Impl extends ServerModeCore<CommandSourceStack, ServerPlayer> {
+        // 26.4 refuses custom checks in the command tree: use Minecraft's own operator check,
+        // and show /csb to everyone (ServerModeCore refuses players who may not edit when they run it)
+        @Override protected java.util.function.Predicate<CommandSourceStack> opRequirement() {
+            return net.minecraft.commands.Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER));
+        }
+        @Override protected java.util.function.Predicate<CommandSourceStack> editorRequirement() { return null; }
+        @Override protected com.mojang.brigadier.arguments.ArgumentType<String> wordType() { return net.minecraft.commands.arguments.StringArgument.word(); }
+        @Override protected com.mojang.brigadier.arguments.ArgumentType<String> greedyType() { return net.minecraft.commands.arguments.StringArgument.greedyString(); }
+        @Override protected com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> suggest(java.util.function.Supplier<Iterable<String>> names) {
+            return net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((srv, c, b) -> {
+                server = srv;
+                return fill(b, names.get());
+            });
+        }
+        @Override protected String text(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, String name) {
+            return net.minecraft.commands.arguments.StringArgument.getString(c, name);
+        }
         @Override protected boolean isOperator(CommandSourceStack s) { return s.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER); }
         @Override protected ServerPlayer playerOf(CommandSourceStack s) {
             return s.getEntity() instanceof ServerPlayer ? (ServerPlayer) s.getEntity() : null;

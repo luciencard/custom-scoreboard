@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+- Fixed: Minecraft 26.4 servers crashed at start with 1.2.0 (26.4 has new rules for commands)
+- Fixed: on the settings screen, the "ask an operator" message covered the "Show the server scoreboard" button
+- Tested on a Fabric 26.4 server: `/csb` commands, live updates, editing from the settings screen, locked view and hiding for players
+
 ## 1.2.0
 - **Server mode on every version:** Fabric/Quilt 1.16.2 – 26.4, NeoForge 1.20.6 – 26.4, Forge 1.21.3 – 26.4 (it was 26.4 only)
 - Operators control the server scoreboard with `/csb` and can allow chosen players to edit it, on every version

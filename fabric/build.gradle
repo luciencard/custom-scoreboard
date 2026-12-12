@@ -41,7 +41,12 @@ sourceSets {
 
 loom {
 	runs {
-		client { runDir = 'run'; programArgs '--width', '1280', '--height', '720' }
+		client {
+			runDir = 'run'; programArgs '--width', '1280', '--height', '720'
+			// test helpers: -PjoinServer=127.0.0.1:25565 joins a server at start, -PplayerName=Name picks the offline name
+			if (project.hasProperty('joinServer')) programArgs '--quickPlayMultiplayer', project.joinServer
+			if (project.hasProperty('playerName')) programArgs '--username', project.playerName
+		}
 	}
 }
 
